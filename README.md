@@ -46,23 +46,4 @@ Base 250k + Surcharges 165k - Promo 41k = **Total 373k VND**
 npm install && npm run dev
 ```
 
-## Files
-
-```
-src/
-├── adapters/           # Map & Payment adapters
-├── decorators/         # Booking & Pricing decorators  
-└── index.ts           # Demo
-diagrams/              # PlantUML (.puml files)
-```
-
-**View diagrams:** Copy `.puml` files → [PlantText.com](https://www.planttext.com/) → Alt+Enter
-
-## Implementation Time
-
-15 min × 4 requirements = 1 hour total
-
-## Tech Stack
-
-TypeScript | Node.js | Adapter Pattern | Decorator Pattern | SOLID Principles
 
