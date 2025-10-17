@@ -1,0 +1,102 @@
+@startuml All Design Patterns - Overview
+
+title Ride-Hailing System - Complete Design Patterns
+
+package "Requirement 1: Map Services (Adapter)" {
+  interface IMapService {
+    +geocodeAddress()
+    +calculateDistance()
+    +getRoute()
+  }
+  
+  class GoogleMapsAdapter
+  class VietBanDoAdapter
+  
+  IMapService <|.. GoogleMapsAdapter
+  IMapService <|.. VietBanDoAdapter
+}
+
+package "Requirement 2: Payment Systems (Adapter)" {
+  interface IPaymentService {
+    +processPayment()
+    +refund()
+    +getTransactionStatus()
+  }
+  
+  class MomoAdapter
+  class VNPayAdapter
+  class StripeAdapter
+  
+  IPaymentService <|.. MomoAdapter
+  IPaymentService <|.. VNPayAdapter
+  IPaymentService <|.. StripeAdapter
+}
+
+package "Requirement 3: Booking Prediction (Decorator)" {
+  interface IBookingService {
+    +createBooking()
+  }
+  
+  class BasicBookingService
+  abstract class BookingServiceDecorator
+  class PickupPredictionDecorator
+  class LocationCacheDecorator
+  class NotificationDecorator
+  
+  IBookingService <|.. BasicBookingService
+  IBookingService <|.. BookingServiceDecorator
+  BookingServiceDecorator <|-- PickupPredictionDecorator
+  BookingServiceDecorator <|-- LocationCacheDecorator
+  BookingServiceDecorator <|-- NotificationDecorator
+  BookingServiceDecorator o--> IBookingService
+}
+
+package "Requirement 4: Dynamic Pricing (Decorator)" {
+  interface IPricingService {
+    +calculatePrice()
+  }
+  
+  class BasicPricingService
+  abstract class PricingServiceDecorator
+  class PeakHourSurchargeDecorator
+  class WeatherSurchargeDecorator
+  class ServiceFeeSurchargeDecorator
+  class DistanceSurchargeDecorator
+  class PromotionDecorator
+  
+  IPricingService <|.. BasicPricingService
+  IPricingService <|.. PricingServiceDecorator
+  PricingServiceDecorator <|-- PeakHourSurchargeDecorator
+  PricingServiceDecorator <|-- WeatherSurchargeDecorator
+  PricingServiceDecorator <|-- ServiceFeeSurchargeDecorator
+  PricingServiceDecorator <|-- DistanceSurchargeDecorator
+  PricingServiceDecorator <|-- PromotionDecorator
+  PricingServiceDecorator o--> IPricingService
+}
+
+note top of IMapService
+  ADAPTER PATTERN
+  Different map APIs
+  unified interface
+end note
+
+note top of IPaymentService
+  ADAPTER PATTERN
+  Different payment gateways
+  unified interface
+end note
+
+note top of IBookingService
+  DECORATOR PATTERN
+  Add AI prediction,
+  caching, notifications
+end note
+
+note top of IPricingService
+  DECORATOR PATTERN
+  Dynamic surcharges:
+  peak, weather, services
+end note
+
+@enduml
+

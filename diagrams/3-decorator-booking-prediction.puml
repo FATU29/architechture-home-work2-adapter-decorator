@@ -1,0 +1,101 @@
+@startuml Booking Service Decorator Pattern
+
+title Pickup Prediction with AI - Decorator Pattern
+
+interface IBookingService {
+  +createBooking(request: BookingRequest): Promise<BookingResponse>
+}
+
+class BasicBookingService {
+  +createBooking(request: BookingRequest): Promise<BookingResponse>
+}
+
+abstract class BookingServiceDecorator {
+  #wrappedService: IBookingService
+  +createBooking(request: BookingRequest): Promise<BookingResponse>
+}
+
+class PickupPredictionDecorator {
+  -bookingHistory: BookingHistory[]
+  +createBooking(request: BookingRequest): Promise<BookingResponse>
+  -predictPickupLocation(userId: string): Prediction
+  -initializeMockHistory(): void
+}
+
+class LocationCacheDecorator {
+  -locationCache: Map<string, Location>
+  +createBooking(request: BookingRequest): Promise<BookingResponse>
+}
+
+class NotificationDecorator {
+  +createBooking(request: BookingRequest): Promise<BookingResponse>
+}
+
+class BookingRequest <<Data>> {
+  +userId: string
+  +pickupLocation: Location
+  +destinationLocation?: Location
+  +vehicleType: string
+}
+
+class BookingResponse <<Data>> {
+  +bookingId: string
+  +estimatedArrival: number
+  +predictedPickup?: Location
+  +confidence?: number
+  +suggestions?: string[]
+}
+
+IBookingService <|.. BasicBookingService
+IBookingService <|.. BookingServiceDecorator
+
+BookingServiceDecorator <|-- PickupPredictionDecorator
+BookingServiceDecorator <|-- LocationCacheDecorator
+BookingServiceDecorator <|-- NotificationDecorator
+
+BookingServiceDecorator o--> IBookingService : wraps
+
+BasicBookingService ..> BookingRequest : uses
+BasicBookingService ..> BookingResponse : returns
+
+PickupPredictionDecorator ..> BookingRequest : uses
+PickupPredictionDecorator ..> BookingResponse : returns
+
+note right of PickupPredictionDecorator
+  AI Features:
+  - Analyzes booking history
+  - Pattern matching by time/day
+  - Confidence scoring (30%-95%)
+  - Smart suggestions
+end note
+
+note right of LocationCacheDecorator
+  Performance:
+  - Caches geocoded locations
+  - Reduces API calls
+  - Faster response time
+end note
+
+note right of NotificationDecorator
+  User Experience:
+  - Push notifications
+  - Booking confirmations
+  - Driver ETA updates
+end note
+
+note top of BookingServiceDecorator
+  Abstract Decorator
+  All decorators extend this
+  and wrap IBookingService
+end note
+
+note bottom of IBookingService
+  Stacking Example:
+  NotificationDecorator wraps
+    LocationCacheDecorator wraps
+      PickupPredictionDecorator wraps
+        BasicBookingService
+end note
+
+@enduml
+

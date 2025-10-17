@@ -1,0 +1,74 @@
+@startuml Map Services Adapter Pattern
+
+title Map Services Integration - Adapter Pattern
+
+interface IMapService {
+  +geocodeAddress(address: string): Promise<Location>
+  +calculateDistance(from: Location, to: Location): Promise<number>
+  +getRoute(from: Location, to: Location): Promise<Location[]>
+}
+
+class GoogleMapsAdapter {
+  -googleMaps: GoogleMapsAPI
+  +geocodeAddress(address: string): Promise<Location>
+  +calculateDistance(from: Location, to: Location): Promise<number>
+  +getRoute(from: Location, to: Location): Promise<Location[]>
+}
+
+class VietBanDoAdapter {
+  -vietBanDo: VietBanDoAPI
+  +geocodeAddress(address: string): Promise<Location>
+  +calculateDistance(from: Location, to: Location): Promise<number>
+  +getRoute(from: Location, to: Location): Promise<Location[]>
+}
+
+class GoogleMapsAPI <<External API>> {
+  +getCoordinates(address): {lat, lng}
+  +computeDistance(start, end): number
+  +findPath(origin, destination): Array
+}
+
+class VietBanDoAPI <<External API>> {
+  +timKiemDiaChi(diaChi): {viDo, kinhDo}
+  +tinhKhoangCach(batDau, ketThuc): number
+  +layDuongDi(diemDi, diemDen): Array
+}
+
+class MapServiceFactory <<Factory>> {
+  +{static} createMapService(type): IMapService
+}
+
+IMapService <|.. GoogleMapsAdapter
+IMapService <|.. VietBanDoAdapter
+
+GoogleMapsAdapter --> GoogleMapsAPI : wraps
+VietBanDoAdapter --> VietBanDoAPI : wraps
+
+MapServiceFactory ..> IMapService : creates
+MapServiceFactory ..> GoogleMapsAdapter : creates
+MapServiceFactory ..> VietBanDoAdapter : creates
+
+note right of GoogleMapsAPI
+  External API with
+  lat/lng format
+end note
+
+note right of VietBanDoAPI
+  External API with
+  viDo/kinhDo format
+end note
+
+note top of IMapService
+  Unified Interface
+  All adapters implement this
+end note
+
+note bottom of MapServiceFactory
+  Factory Pattern
+  Easy provider switching:
+  createMapService("google")
+  createMapService("vietbando")
+end note
+
+@enduml
+

@@ -1,0 +1,130 @@
+@startuml Pricing Service Decorator Pattern
+
+title Dynamic Pricing with Surcharges - Decorator Pattern
+
+interface IPricingService {
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+}
+
+class BasicPricingService {
+  -basePrices: Map
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+}
+
+abstract class PricingServiceDecorator {
+  #wrappedService: IPricingService
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+}
+
+class PeakHourSurchargeDecorator {
+  -peakHours: Array
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+  -isPeakHour(date: Date): PeakInfo
+}
+
+class WeatherSurchargeDecorator {
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+  -getWeatherCondition(): WeatherInfo
+}
+
+class ServiceFeeSurchargeDecorator {
+  -services: Map
+  -selectedServices: string[]
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+  +setServices(services: string[]): void
+}
+
+class DistanceSurchargeDecorator {
+  -longDistanceThreshold: number
+  -longDistancePercent: number
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+}
+
+class PromotionDecorator {
+  -promotionCode: string
+  -promotions: Map
+  +calculatePrice(request: PriceRequest): Promise<PriceResponse>
+  +setPromotionCode(code: string): void
+}
+
+class PriceRequest <<Data>> {
+  +distance: number
+  +duration: number
+  +vehicleType: string
+  +timestamp: Date
+}
+
+class PriceResponse <<Data>> {
+  +basePrice: number
+  +totalPrice: number
+  +surcharges: Array
+  +breakdown: string[]
+}
+
+IPricingService <|.. BasicPricingService
+IPricingService <|.. PricingServiceDecorator
+
+PricingServiceDecorator <|-- PeakHourSurchargeDecorator
+PricingServiceDecorator <|-- WeatherSurchargeDecorator
+PricingServiceDecorator <|-- ServiceFeeSurchargeDecorator
+PricingServiceDecorator <|-- DistanceSurchargeDecorator
+PricingServiceDecorator <|-- PromotionDecorator
+
+PricingServiceDecorator o--> IPricingService : wraps
+
+BasicPricingService ..> PriceRequest : uses
+BasicPricingService ..> PriceResponse : returns
+
+note right of PeakHourSurchargeDecorator
+  Peak Hours:
+  - Morning: 7-9h (+50%)
+  - Evening: 17-20h (+80%)
+  - Dynamic multiplier
+end note
+
+note right of WeatherSurchargeDecorator
+  Weather-based:
+  - Sunny: 0%
+  - Rainy: +20%
+  - Storm: +50%
+end note
+
+note right of ServiceFeeSurchargeDecorator
+  Extra Services:
+  - Premium: +10,000 VND
+  - AC: +5,000 VND
+  - Luggage: +15,000 VND
+end note
+
+note right of DistanceSurchargeDecorator
+  Long Distance:
+  - Threshold: >20km
+  - Surcharge: +10%
+end note
+
+note right of PromotionDecorator
+  Discounts:
+  - WELCOME10: -10%
+  - SAVE20: -20%
+  - NEWUSER: -15%
+end note
+
+note top of PricingServiceDecorator
+  Abstract Decorator
+  All pricing rules extend this
+  Can be stacked in any order
+end note
+
+note bottom of IPricingService
+  Example Stack:
+  PromotionDecorator (-10%)
+    DistanceSurchargeDecorator (+10%)
+      ServiceFeeSurchargeDecorator (+15k)
+        WeatherSurchargeDecorator (+50%)
+          PeakHourSurchargeDecorator (+80%)
+            BasicPricingService (250k base)
+  = Total: 373,500 VND
+end note
+
+@enduml
+

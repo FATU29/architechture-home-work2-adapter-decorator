@@ -1,0 +1,109 @@
+@startuml Payment Services Adapter Pattern
+
+title Payment Systems Integration - Adapter Pattern
+
+interface IPaymentService {
+  +processPayment(amount: number, userId: string): Promise<PaymentResult>
+  +refund(transactionId: string): Promise<PaymentResult>
+  +getTransactionStatus(transactionId: string): Promise<string>
+}
+
+class MomoAdapter {
+  -momo: MomoAPI
+  +processPayment(amount: number, userId: string): Promise<PaymentResult>
+  +refund(transactionId: string): Promise<PaymentResult>
+  +getTransactionStatus(transactionId: string): Promise<string>
+}
+
+class VNPayAdapter {
+  -vnpay: VNPayAPI
+  +processPayment(amount: number, userId: string): Promise<PaymentResult>
+  +refund(transactionId: string): Promise<PaymentResult>
+  +getTransactionStatus(transactionId: string): Promise<string>
+}
+
+class StripeAdapter {
+  -stripe: StripeAPI
+  +processPayment(amount: number, userId: string): Promise<PaymentResult>
+  +refund(transactionId: string): Promise<PaymentResult>
+  +getTransactionStatus(transactionId: string): Promise<string>
+}
+
+class MomoAPI <<External API>> {
+  +thanhToan(soTien, nguoiDung): {thanhCong, maGiaoDich}
+  +hoanTien(maGiaoDich): Result
+  +kiemTraGiaoDich(maGiaoDich): string
+}
+
+class VNPayAPI <<External API>> {
+  +pay(money, customer): {status, txnRef}
+  +refundTransaction(txnRef): Result
+  +queryTransaction(txnRef): string
+}
+
+class StripeAPI <<External API>> {
+  +charge(amountInCents, customerId): {paid, id}
+  +createRefund(chargeId): Result
+  +retrieveCharge(chargeId): string
+}
+
+class PaymentServiceFactory <<Factory>> {
+  +{static} createPaymentService(type): IPaymentService
+}
+
+class PaymentResult <<Data>> {
+  +success: boolean
+  +transactionId: string
+  +message: string
+  +timestamp: Date
+}
+
+IPaymentService <|.. MomoAdapter
+IPaymentService <|.. VNPayAdapter
+IPaymentService <|.. StripeAdapter
+
+MomoAdapter --> MomoAPI : wraps
+VNPayAdapter --> VNPayAPI : wraps
+StripeAdapter --> StripeAPI : wraps
+
+MomoAdapter ..> PaymentResult : returns
+VNPayAdapter ..> PaymentResult : returns
+StripeAdapter ..> PaymentResult : returns
+
+PaymentServiceFactory ..> IPaymentService : creates
+PaymentServiceFactory ..> MomoAdapter : creates
+PaymentServiceFactory ..> VNPayAdapter : creates
+PaymentServiceFactory ..> StripeAdapter : creates
+
+note right of MomoAPI
+  Vietnamese API
+  Different naming
+  and response format
+end note
+
+note right of VNPayAPI
+  Vietnamese API
+  {status, txnRef}
+end note
+
+note right of StripeAPI
+  International API
+  Cents-based pricing
+  {paid, id}
+end note
+
+note top of PaymentResult
+  Unified Response Format
+  All adapters convert
+  to this structure
+end note
+
+note bottom of PaymentServiceFactory
+  Usage:
+  createPaymentService("momo")
+  createPaymentService("vnpay")
+  createPaymentService("stripe")
+end note
+
+@enduml
+
